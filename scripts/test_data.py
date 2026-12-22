@@ -11,9 +11,9 @@ assert (meta["units"], meta["areas"], meta["localities"], meta["town_only"]) == 
 shapes = [g["properties"]["id"] for g in topo["objects"]["units"]["geometries"]]
 assert sorted(shapes) == sorted(units)
 
-for id_, rank in [(63000011, 2286), (74000531, 2574), (64000231, 2992)]:
-    assert units[id_]["below"] + 1 == rank, units[id_]
+for id_, rank, decile in [(63000011, 2286, 8), (74000531, 2574, 10), (64000231, 2992, 10)]:
+    assert (units[id_]["below"] + 1, units[id_]["decile"]) == (rank, decile), units[id_]
 
 ranked = sorted(units.values(), key=lambda u: (u["below"], u["value"]))
-assert all(a["value"] <= b["value"] and a["cluster"] <= b["cluster"] for a, b in zip(ranked, ranked[1:]))
+assert all(a["value"] <= b["value"] and a["decile"] <= b["decile"] and a["cluster"] <= b["cluster"] for a, b in zip(ranked, ranked[1:]))
 print("data ok")

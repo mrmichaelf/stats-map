@@ -182,9 +182,12 @@ function card(u) {
   box.append(pct, facts([
     ['דירוג', u.kind === 'town' ? '' : `${num(u.below + 1)} מתוך ${num(meta.units)}`],
     ['ערך מדד', signed(u.value)],
+    ['עשירון', u.decile],
     ['אשכול', u.cluster],
     ['תושבים', num(u.pop)],
     ['רחובות', u.whole ? '' : u.streets],
+    ['מזהה יישוב', u.town],
+    ['מזהה אזור', u.whole ? '' : u.id],
   ]));
 }
 const facts = list => el('dl', {}, ...list.filter(([, v]) => v !== '').flatMap(([k, v]) =>

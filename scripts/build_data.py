@@ -28,7 +28,7 @@ def load_tables():
     towns, regional = {}, {}
     for r in rows("24_26_418t1.xlsx"):
         if isinstance(r[5], (int, float)) and isinstance(r[6], (int, float)):
-            rec = dict(name=text(r[2]), pop=r[4], value=r[5], cluster=r[8])
+            rec = dict(name=text(r[2]), pop=r[4], value=r[5], decile=r[7], cluster=r[8])
             if r[1]:
                 towns[int(r[1])] = rec
             else:
@@ -37,12 +37,12 @@ def load_tables():
     for r in rows("24_26_418t3.xlsx"):
         if isinstance(r[6], (int, float)) and isinstance(r[11], (int, float)):
             localities[int(r[6])] = dict(name=text(r[7]), council=text(r[1]), pop=r[10],
-                                         value=r[11], cluster=r[14])
+                                         value=r[11], decile=r[13], cluster=r[14])
     areas = {}
     for r in rows("24_26_418t4.xlsx"):
         if isinstance(r[6], (int, float)) and isinstance(r[8], (int, float)):
             areas[int(r[1]), int(r[6])] = dict(name=text(r[2]), pop=r[7], value=r[8],
-                                               cluster=r[11])
+                                               decile=r[10], cluster=r[11])
     key = {}
     for r in rows("רחובות עיקריים ושכונות לאס 2022.xlsx")[1:]:
         if r[2] is not None and r[3] is not None:
@@ -83,7 +83,8 @@ def build(geojson):
             continue
         below, pct = place(rec)
         u.update(value=round(rec["value"], 3), pop=round(rec["pop"]), below=below,
-                 pct=round(pct, 2), bin=min(int(pct // 5), 19), cluster=int(rec["cluster"]))
+                 pct=round(pct, 2), bin=min(int(pct // 5), 19),
+                 decile=int(rec["decile"]), cluster=int(rec["cluster"]))
         out.append(u)
 
     unmapped = (
@@ -109,7 +110,7 @@ def main():
     (ROOT / "docs/data/meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     cols = ["id", "kind", "town", "name", "area", "council", "value", "pct", "below", "bin",
-            "cluster", "pop", "hoods", "streets"]
+            "decile", "cluster", "pop", "hoods", "streets"]
     with open(ROOT / "data/units.csv", "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.DictWriter(fh, cols, extrasaction="ignore")
         w.writeheader()
