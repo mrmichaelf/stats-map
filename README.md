@@ -4,7 +4,7 @@ Every statistical area and locality in Israel by its percentile in the CBS socio
 
 The 2,065 statistical areas (table C) and 992 regional council localities (table B) are ranked together by index value. The percentile is the share of units with a lower value.
 
-51 towns have several areas but only one published value. They are striped on the map.
+Where CBS published a single value for a town, the whole town is shown as one unit. Places without data are left out.
 
 ## Run
 

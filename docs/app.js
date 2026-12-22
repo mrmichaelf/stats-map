@@ -4,7 +4,6 @@ maplibregl.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.u
 
 const BINS = ['#6b0f1f', '#8b1a26', '#aa2a2c', '#c44130', '#d75c3a', '#e4784a', '#ed9562', '#f2b182', '#f3cba6', '#f0e0c9',
   '#dbe5dd', '#bbd9d9', '#97c8d1', '#72b4c8', '#519dbf', '#3984b3', '#2b6aa3', '#24508e', '#1f3874', '#1a2257'];
-const NONE = '#c9c7c1';
 const TRANSPARENCY = 60;
 const COUNTRY = [[34.2, 29.45], [35.92, 33.35]];
 const START = [[34.45, 31.75], [35.15, 32.4]];
@@ -23,7 +22,7 @@ const inkOn = hex => {
 const num = n => n.toLocaleString('he-IL');
 const signed = v => '\u2066' + (v < 0 ? '−' : '') + Math.abs(v).toFixed(3) + '\u2069';
 const pctText = u => Math.floor(u.pct) + '%';
-const title = u => u.kind === 'area' || (u.kind === 'none' && !u.solo) ? `${u.name}, אזור ${u.area}` : u.name;
+const title = u => (u.kind === 'area' ? `${u.name}, אזור ${u.area}` : u.name);
 
 let units, byId, meta, map, selected = null, filter = null;
 
@@ -42,7 +41,7 @@ async function start() {
   for (const u of units) perTown.set(u.town, [...(perTown.get(u.town) || []), u]);
   for (const list of perTown.values()) {
     const split = list.length > 1;
-    for (const u of list) { u.solo = !split; u.whole = split && (u.kind === 'town' || u.kind === 'locality'); }
+    for (const u of list) u.whole = split && u.kind !== 'area';
   }
 
   const layer = name => topojson.feature(topo, topo.objects[name]);
@@ -51,15 +50,15 @@ async function start() {
     const u = byId.get(f.properties.id);
     if (!u.whole) u.bbox = bounds(f.geometry);
     f.id = u.id;
-    f.properties = { id: u.id, kind: u.kind, bin: u.bin ?? -1, solo: !!u.solo, whole: u.whole };
+    f.properties = { id: u.id, kind: u.kind, bin: u.bin, whole: u.whole };
   }
   for (const f of geo.towns.features) {
     for (const u of perTown.get(f.properties.town)) u.bbox ??= bounds(f.geometry);
   }
   geo.points.features = geo.points.features.filter(f => {
     const u = byId.get(f.properties.id);
-    f.properties = { label: u.kind === 'none' ? '' : pctText(u) };
-    return u.kind !== 'none' && !u.whole;
+    f.properties = { label: pctText(u) };
+    return !u.whole;
   });
   geo.labels.features = geo.labels.features.filter(f => {
     const [u] = perTown.get(f.properties.town);
@@ -77,7 +76,6 @@ async function start() {
   map.keyboard.disableRotation();
   map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: 'גבולות ונתונים: הלמ״ס' }), 'bottom-left');
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
-  map.addImage('hatch', hatch(), { pixelRatio: 2 });
   map.on('mousemove', hover);
   map.on('mouseout', () => { $('tip').hidden = true; });
   map.on('click', e => { const u = at(e.point); select(u && u.id); });
@@ -112,10 +110,8 @@ function style(geo) {
       { id: 'background', type: 'background', paint: { 'background-color': '#e6e3db' } },
       { id: 'osm', type: 'raster', source: 'osm' },
       { id: 'fill', type: 'fill', source: 'units', paint: {
-        'fill-color': ['match', ['get', 'bin'], ...BINS.flatMap((c, i) => [i, c]), NONE],
+        'fill-color': ['match', ['get', 'bin'], ...BINS.flatMap((c, i) => [i, c]), BINS[0]],
         'fill-opacity': 1 - TRANSPARENCY / 100, 'fill-antialias': false } },
-      { id: 'hatch', type: 'fill', source: 'units', filter: ['get', 'whole'],
-        paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.5 } },
       { id: 'unit-line', type: 'line', source: 'units', filter: ['!', ['get', 'whole']], paint: {
         'line-color': '#1d1b18', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 12, 0.4],
         'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.3, 14, 1.6] } },
@@ -134,12 +130,6 @@ function style(geo) {
   };
 }
 
-function hatch() {
-  const n = 16, data = new Uint8Array(n * n * 4);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if ((x + y) % n < 3) data[(y * n + x) * 4 + 3] = 200;
-  return { width: n, height: n, data };
-}
-
 const at = point => {
   const hit = map.getLayer('fill') && map.queryRenderedFeatures(point, { layers: ['fill'] })[0];
   return hit && byId.get(hit.properties.id);
@@ -151,7 +141,7 @@ function hover(e) {
   tip.hidden = !u;
   if (!u) return;
   tip.replaceChildren(el('b', { textContent: title(u) }),
-    u.kind === 'none' ? 'אין מדד' : `מעל ${pctText(u)}`);
+    `מעל ${pctText(u)}`);
   const left = e.point.x > innerWidth / 2;
   tip.style.left = left ? '' : e.point.x + 16 + 'px';
   tip.style.right = left ? innerWidth - e.point.x + 16 + 'px' : '';
@@ -167,7 +157,7 @@ function select(id, fly) {
   }
   card(u);
   const mark = document.querySelector('.mark');
-  mark.hidden = !u || u.kind === 'none';
+  mark.hidden = !u;
   if (!mark.hidden) mark.style.left = u.pct + '%';
   history.replaceState(null, '', u ? '#u-' + u.id : location.pathname + location.search);
   if (u && fly) {
@@ -186,19 +176,16 @@ function card(u) {
   const place = u.part_of || (u.council ? `מועצה אזורית ${u.council}` : u.whole ? '' : u.hoods);
   box.replaceChildren(el('header', {}, el('div', {}, el('h2', { textContent: title(u) }),
     place ? el('p', { className: 'place', textContent: place }) : null), close));
-  if (u.kind === 'none') {
-    box.append(el('p', { textContent: 'אין מדד' }));
-  } else {
-    const pct = el('div', { className: 'pct' }, el('strong', { textContent: pctText(u) }), 'נמוכים ממנו');
-    pct.style.background = BINS[u.bin];
-    pct.style.color = inkOn(BINS[u.bin]);
-    box.append(
-      pct,
-      u.whole ? el('p', { textContent: 'ערך לכל היישוב, אין נתונים לפי אזור' }) : '',
-      facts([['דירוג', u.kind === 'town' ? '' : `${num(u.below + 1)} מתוך ${num(meta.units)}`], ['ערך מדד', signed(u.value)], ['אשכול', u.cluster], ['תושבים', num(u.pop)], ['רחובות', u.whole ? '' : u.streets]]));
-    return;
-  }
-  if (u.streets) box.append(facts([['רחובות', u.streets]]));
+  const pct = el('div', { className: 'pct' }, el('strong', { textContent: pctText(u) }), 'נמוכים ממנו');
+  pct.style.background = BINS[u.bin];
+  pct.style.color = inkOn(BINS[u.bin]);
+  box.append(pct, facts([
+    ['דירוג', u.kind === 'town' ? '' : `${num(u.below + 1)} מתוך ${num(meta.units)}`],
+    ['ערך מדד', signed(u.value)],
+    ['אשכול', u.cluster],
+    ['תושבים', num(u.pop)],
+    ['רחובות', u.whole ? '' : u.streets],
+  ]));
 }
 const facts = list => el('dl', {}, ...list.filter(([, v]) => v !== '').flatMap(([k, v]) =>
   [el('dt', { textContent: k }), el('dd', { textContent: v })]));
@@ -224,7 +211,6 @@ function paint() {
   const dim = v => (filter === null ? v : ['case', ['==', ['get', 'bin'], filter], v, v * 0.1]);
   $('transparency-value').value = $('transparency').value + '%';
   map.setPaintProperty('fill', 'fill-opacity', dim(o));
-  map.setPaintProperty('hatch', 'fill-opacity', dim(0.5));
 }
 
 function search() {
@@ -244,7 +230,7 @@ function search() {
         score += s;
         return s;
       });
-      if (ok) found.push([score + (r.u.kind === 'none' ? -2 : 0), r.u]);
+      if (ok) found.push([score, r.u]);
     }
     found.sort((a, b) => b[0] - a[0] || (b[1].pop || 0) - (a[1].pop || 0));
     const seen = new Set();
@@ -252,7 +238,7 @@ function search() {
     list.replaceChildren(...hits.slice(0, 40).map(([, u]) => {
       const b = el('button', { type: 'button' }, el('span', { textContent: title(u) }),
         el('small', { textContent: (!u.whole && (u.hoods || u.streets)) || (u.council && 'מועצה אזורית ' + u.council) || '' }),
-        el('span', { className: 'n', textContent: u.kind === 'none' ? '–' : pctText(u) }));
+        el('span', { className: 'n', textContent: pctText(u) }));
       b.onclick = () => { list.hidden = true; q.value = ''; select(u.id, true); };
       return el('li', {}, b);
     }));

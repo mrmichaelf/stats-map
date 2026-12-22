@@ -14,6 +14,6 @@ assert sorted(shapes) == sorted(units)
 for id_, rank in [(63000011, 2286), (74000531, 2574), (64000231, 2992)]:
     assert units[id_]["below"] + 1 == rank, units[id_]
 
-ranked = sorted((u for u in units.values() if u["kind"] != "none"), key=lambda u: (u["below"], u["value"]))
+ranked = sorted(units.values(), key=lambda u: (u["below"], u["value"]))
 assert all(a["value"] <= b["value"] and a["cluster"] <= b["cluster"] for a, b in zip(ranked, ranked[1:]))
 print("data ok")

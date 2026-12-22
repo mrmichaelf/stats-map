@@ -3,11 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 npx --no-install mapshaper-xl 6gb -i "$1" name=areas \
-  -each 'id = YISHUV_STAT_2022, town = SEMEL_YISHUV, open = STAT_2022 === null || COD_TIFKUD === null' \
-  -filter-fields id,town,open \
+  -each 'id = YISHUV_STAT_2022, town = SEMEL_YISHUV' \
+  -filter-fields id,town \
   -simplify weighted interval=10 keep-shapes \
   -clean \
-  -filter '!open' + name=units \
+  -join docs/data/units.json keys=id,id fields=kind \
+  -filter 'kind != null' + name=units \
   -filter-fields id,town target=units \
   -dissolve town target=units + name=towns \
   -points inner target=towns + name=labels \

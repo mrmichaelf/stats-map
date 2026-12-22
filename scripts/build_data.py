@@ -64,11 +64,9 @@ def build(geojson):
     for f in json.load(open(geojson, encoding="utf-8"))["features"]:
         p = f["properties"]
         town, stat = p["SEMEL_YISHUV"], p["STAT_2022"]
-        if stat is None or p["COD_TIFKUD"] is None:
-            continue
         streets, hoods = key.get((town, stat), ("", ""))
         u = dict(id=p["YISHUV_STAT_2022"], town=town, area=stat, name=text(p["SHEM_YISHUV"]),
-                 kind="none", council="", hoods=hoods, streets=streets)
+                 council="", hoods=hoods, streets=streets)
         if (town, stat) in areas:
             rec, u["kind"] = areas[town, stat], "area"
             mapped.add(("a", town, stat))
@@ -82,12 +80,10 @@ def build(geojson):
             if code != town:
                 u["part_of"] = rec["name"]
         else:
-            rec = None
-        if rec:
-            below, pct = place(rec)
-            u.update(value=round(rec["value"], 3), pop=round(rec["pop"]), below=below,
-                     pct=round(pct, 2), bin=min(int(pct // 5), 19),
-                     cluster=int(rec["cluster"]))
+            continue
+        below, pct = place(rec)
+        u.update(value=round(rec["value"], 3), pop=round(rec["pop"]), below=below,
+                 pct=round(pct, 2), bin=min(int(pct // 5), 19), cluster=int(rec["cluster"]))
         out.append(u)
 
     unmapped = (

@@ -50,14 +50,10 @@ h1 { font-size: 25px; line-height: 1.15; margin: 0; }
 .mark { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--ink); box-shadow: 0 0 0 1.5px #fff; pointer-events: none; z-index: 2; }
 .ticks { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-bottom: 6px; }
 .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 9px; font-size: 14px; }
-.keys span { display: inline-flex; align-items: center; gap: 6px; }
 #opacity { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; min-height: 36px; }
 #opacity input { flex: 1; accent-color: var(--accent); }
 #opacity output { width: 40px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .keys button { min-height: 32px; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.sw { width: 20px; height: 14px; display: inline-block; border: 1px solid #9a9486; }
-.sw.none { background: #c9c7c1; }
-.sw.town { background: repeating-linear-gradient(135deg, rgb(0 0 0 / .45) 0 1.5px, #9cc7d0 1.5px 5px); }
 
 dialog { max-width: 560px; border: 0; border-radius: 10px; padding: 22px 26px; background: var(--paper); color: var(--ink); max-height: 88vh; overflow: auto; }
 dialog::backdrop { background: rgb(20 20 20 / .5); }
@@ -71,6 +67,6 @@ dialog button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 7px
   h1 { font-size: 18px; } #q { margin-top: 7px; }
   #legend { bottom: 8px; padding: 8px 12px; }
     .cells { height: 24px; }
-  .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { bottom: 218px !important; }
+  .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { bottom: 186px !important; }
   .pct strong { font-size: 26px; }
 }
