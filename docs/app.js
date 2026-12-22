@@ -4,7 +4,7 @@ maplibregl.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.u
 
 const BINS = ['#6b0f1f', '#8b1a26', '#aa2a2c', '#c44130', '#d75c3a', '#e4784a', '#ed9562', '#f2b182', '#f3cba6', '#f0e0c9',
   '#dbe5dd', '#bbd9d9', '#97c8d1', '#72b4c8', '#519dbf', '#3984b3', '#2b6aa3', '#24508e', '#1f3874', '#1a2257'];
-const TRANSPARENCY = 60;
+const TRANSPARENCY = 30;
 const COUNTRY = [[34.2, 29.45], [35.92, 33.35]];
 const START = [[34.45, 31.75], [35.15, 32.4]];
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';

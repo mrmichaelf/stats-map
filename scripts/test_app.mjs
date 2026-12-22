@@ -29,7 +29,7 @@ try {
   assert.match(await page.textContent('#card'), /74%.*2,286/s);
   await page.click('#bins button:nth-child(20)');
   assert.equal(await page.getAttribute('#bins button:nth-child(20)', 'aria-pressed'), 'true');
-  assert.equal(await page.inputValue('#transparency'), '60');
+  assert.equal(await page.inputValue('#transparency'), '30');
   await page.fill('#transparency', '20');
   assert.match(await page.evaluate(() => JSON.stringify(window.statsMap.map.getPaintProperty('fill', 'fill-opacity'))), /0\.8/);
   assert.deepEqual(errors, []);
