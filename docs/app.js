@@ -27,7 +27,7 @@ const title = u => (u.kind === 'area' ? `${u.name}, אזור ${u.area}` : u.name
 let units, byId, meta, map, selected = null, filter = null;
 
 const getJSON = async path => {
-  const r = await fetch(path);
+  const r = await fetch(path + new URL(import.meta.url).search);
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r.json();
 };
