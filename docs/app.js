@@ -66,7 +66,7 @@ async function start() {
     return u.whole;
   });
 
-  const panelPad = innerWidth > 760 ? { right: 400, left: 20, top: 20, bottom: 20 } : { top: 130, bottom: 220, left: 10, right: 10 };
+  const panelPad = innerWidth > 760 ? { right: 468, left: 20, top: 20, bottom: 20 } : { top: 130, bottom: 220, left: 10, right: 10 };
   map = new maplibregl.Map({
     container: 'map', bounds: START, fitBoundsOptions: { padding: panelPad }, minZoom: 5.5, maxZoom: 17,
     maxBounds: [[27, 26], [43, 36.5]], dragRotate: false, pitchWithRotate: false, touchPitch: false,
@@ -163,7 +163,7 @@ function select(id, fly) {
   if (u && fly) {
     const wide = innerWidth > 760;
     map.fitBounds(u.bbox, { maxZoom: 14.2, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900,
-      padding: wide ? { right: 420, left: 60, top: 80, bottom: 80 } : { top: innerHeight * 0.5, bottom: 230, left: 30, right: 30 } });
+      padding: wide ? { right: 488, left: 60, top: 80, bottom: 80 } : { top: innerHeight * 0.5, bottom: 230, left: 30, right: 30 } });
   }
 }
 
