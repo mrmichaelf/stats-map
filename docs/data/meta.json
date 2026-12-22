@@ -1,0 +1,20 @@
+{
+ "units": 3057,
+ "areas": 2065,
+ "localities": 992,
+ "town_only": 109,
+ "unmapped": [
+  {
+   "kind": "locality",
+   "town": 3815,
+   "name": "תל ציון",
+   "value": -1.43852416741777
+  },
+  {
+   "kind": "locality",
+   "town": 1362,
+   "name": "גבעות עדן",
+   "value": 1.84917379916401
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+node_modules/
+__pycache__/
+statistical_areas_2022.geojson
+*.png

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מדד חברתי-כלכלי לפי אזור סטטיסטי</title>
+<meta name="description" content="כל האזורים הסטטיסטיים והיישובים בישראל לפי אחוזון במדד החברתי-כלכלי 2023">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="מפה">
+  <div id="map"></div>
+  <div id="tip" hidden></div>
+</main>
+
+<section id="panel">
+  <h1>מדד חברתי-כלכלי 2023</h1>
+  <div id="search-box">
+    <input id="q" type="search" autocomplete="off" placeholder="עיר, שכונה או רחוב" aria-label="חיפוש עיר, שכונה או רחוב" aria-controls="results">
+    <ul id="results" hidden></ul>
+  </div>
+  <div id="card" hidden></div>
+</section>
+
+<section id="legend" aria-label="מקרא">
+  <div class="row-label">אחוזון</div>
+  <div class="axis" dir="ltr"><div id="bins" class="cells"></div><i class="mark" hidden></i></div>
+  <div class="ticks" dir="ltr"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  <label id="opacity" for="transparency">שקיפות <input type="range" id="transparency" min="0" max="100" step="5"> <output id="transparency-value"></output></label>
+  <div class="keys">
+    <span><i class="sw town"></i>ערך לכל היישוב</span>
+    <span><i class="sw none"></i>אין מדד</span>
+    <button id="home" type="button">כל הארץ</button>
+    <button id="about-open" type="button">על הנתונים</button>
+  </div>
+</section>
+
+<dialog id="about">
+  <h2>על הנתונים</h2>
+  <p>אחוזון: 2,065 אזורים סטטיסטיים ו-992 יישובים במועצות אזוריות מסודרים יחד לפי ערך המדד. האחוזון הוא שיעור היחידות שערכן נמוך יותר.</p>
+  <p>ב-51 יישובים שמחולקים לאזורים פורסם רק ערך אחד לכל היישוב. הם מסומנים בפסים.</p>
+  <p class="src">מקור: <a href="https://www.cbs.gov.il/he/mediarelease/DocLib/2026/418/24_26_418b.pdf">הלמ״ס, הודעה 418/2026</a>, ושכבת האזורים הסטטיסטיים 2022.</p>
+  <form method="dialog"><button>סגירה</button></form>
+</dialog>
+<p id="status" role="status">טוען…</p>
+<script src="vendor/topojson-client.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

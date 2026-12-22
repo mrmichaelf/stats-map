@@ -1,0 +1,17 @@
+{
+  "name": "stats-map",
+  "private": true,
+  "type": "module",
+  "description": "Map of Israel's statistical areas and localities by socio-economic percentile",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "serve": "python3 -m http.server 8000 -d docs",
+    "test": "python3 scripts/test_data.py && node scripts/test_app.mjs"
+  },
+  "devDependencies": {
+    "mapshaper": "0.8.25",
+    "maplibre-gl": "6.23.1",
+    "playwright": "1.66.1",
+    "topojson-client": "3.1.0"
+  }
+}
