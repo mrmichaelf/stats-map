@@ -12,5 +12,4 @@ npx --no-install mapshaper-xl 6gb -i "$1" name=areas \
   -dissolve town target=units + name=towns \
   -points inner target=towns + name=labels \
   -points inner target=units + name=points \
-  -dissolve target=areas + name=land \
-  -o docs/data/areas.topo.json format=topojson target=units,points,towns,labels,land quantization=100000 force
+  -o docs/data/areas.topo.json format=topojson target=units,points,towns,labels quantization=100000 force

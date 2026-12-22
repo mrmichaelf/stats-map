@@ -27,4 +27,4 @@ The joined table is in `data/units.csv`.
 
 ## Sources
 
-[CBS release 418/2026](https://www.cbs.gov.il/he/mediarelease/DocLib/2026/418/24_26_418b.pdf). Streets from [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, © OpenStreetMap contributors. Map by [MapLibre GL JS](https://maplibre.org).
+[CBS release 418/2026](https://www.cbs.gov.il/he/mediarelease/DocLib/2026/418/24_26_418b.pdf). Background map © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map by [MapLibre GL JS](https://maplibre.org).

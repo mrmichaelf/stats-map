@@ -8,7 +8,7 @@ const NONE = '#c9c7c1';
 const TRANSPARENCY = 60;
 const COUNTRY = [[34.2, 29.45], [35.92, 33.35]];
 const START = [[34.45, 31.75], [35.15, 32.4]];
-const TILES = 'https://tiles.openfreemap.org/planet';
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -46,9 +46,7 @@ async function start() {
   }
 
   const layer = name => topojson.feature(topo, topo.objects[name]);
-  const geo = { units: layer('units'), towns: layer('towns'), labels: layer('labels'), points: layer('points'), land: layer('land') };
-  const landFeatures = geo.land.features || [geo.land];
-  geo.land = { type: 'FeatureCollection', features: landFeatures };
+  const geo = { units: layer('units'), towns: layer('towns'), labels: layer('labels'), points: layer('points') };
   for (const f of geo.units.features) {
     const u = byId.get(f.properties.id);
     if (!u.whole) u.bbox = bounds(f.geometry);
@@ -61,14 +59,13 @@ async function start() {
   geo.points.features = geo.points.features.filter(f => {
     const u = byId.get(f.properties.id);
     f.properties = { label: u.kind === 'none' ? '' : pctText(u) };
-    return u.kind !== 'none' && !u.solo && !u.whole;
+    return u.kind !== 'none' && !u.whole;
   });
-  for (const f of geo.labels.features) {
-    const list = perTown.get(f.properties.town);
-    f.properties.label = list[0].name;
-    f.properties.pct = (list[0].solo || list[0].whole) && list[0].kind !== 'none' ? pctText(list[0]) : '';
-    f.properties.pop = list[0].whole ? list[0].pop : list.reduce((s, u) => s + (u.pop || 0), 0);
-  }
+  geo.labels.features = geo.labels.features.filter(f => {
+    const [u] = perTown.get(f.properties.town);
+    f.properties = { label: u.whole ? pctText(u) : '' };
+    return u.whole;
+  });
 
   const panelPad = innerWidth > 760 ? { right: 400, left: 20, top: 20, bottom: 20 } : { top: 130, bottom: 220, left: 10, right: 10 };
   map = new maplibregl.Map({
@@ -78,13 +75,13 @@ async function start() {
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'גבולות ונתונים: הלמ״ס' }), 'bottom-left');
+  map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: 'גבולות ונתונים: הלמ״ס' }), 'bottom-left');
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
   map.addImage('hatch', hatch(), { pixelRatio: 2 });
   map.on('mousemove', hover);
   map.on('mouseout', () => { $('tip').hidden = true; });
   map.on('click', e => { const u = at(e.point); select(u && u.id); });
-  map.on('error', e => { if (e.sourceId !== 'streets') console.error(e.error); });
+  map.on('error', e => { if (e.sourceId !== 'osm') console.error(e.error); });
   window.statsMap = { map, units, meta, select };
   if (!map.loaded()) await new Promise(r => map.once('load', r));
   legend(); search(); chrome(panelPad);
@@ -107,46 +104,32 @@ function style(geo) {
   return {
     version: 8,
     sources: {
-      land: source(geo.land), units: source(geo.units), towns: source(geo.towns), labels: source(geo.labels), points: source(geo.points),
-      streets: { type: 'vector', url: TILES },
+      units: source(geo.units), towns: source(geo.towns), labels: source(geo.labels), points: source(geo.points),
+      osm: { type: 'raster', tiles: [TILES], tileSize: 256, maxzoom: 19,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': '#e6e3db' } },
-      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#f5f2ea' } },
-      { id: 'water', type: 'fill', source: 'streets', 'source-layer': 'water', paint: { 'fill-color': '#d3dee2' } },
-      { id: 'road', type: 'line', source: 'streets', 'source-layer': 'transportation', minzoom: 9,
-        filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, ['secondary', 'tertiary'], ['>=', ['zoom'], 11.5], ['minor', 'service'], ['>=', ['zoom'], 13], false],
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#6b665b', 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'],
-          9, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 0.8, 0.3],
-          16, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 8, ['secondary', 'tertiary'], 5, 'minor', 3, 1.2]] } },
+      { id: 'osm', type: 'raster', source: 'osm' },
       { id: 'fill', type: 'fill', source: 'units', paint: {
         'fill-color': ['match', ['get', 'bin'], ...BINS.flatMap((c, i) => [i, c]), NONE],
         'fill-opacity': 1 - TRANSPARENCY / 100, 'fill-antialias': false } },
       { id: 'hatch', type: 'fill', source: 'units', filter: ['get', 'whole'],
         paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.5 } },
       { id: 'unit-line', type: 'line', source: 'units', filter: ['!', ['get', 'whole']], paint: {
-        'line-color': '#ffffff', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0, 10, 0.75],
+        'line-color': '#1d1b18', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 12, 0.4],
         'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.3, 14, 1.6] } },
       { id: 'town-line', type: 'line', source: 'towns', paint: {
-        'line-color': '#1d1b18', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.15, 10, 0.6],
+        'line-color': '#1d1b18', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.6],
         'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.3, 14, 1.8] } },
       ...['units', 'towns'].flatMap(source => [['halo', '#fff', 7], ['pick', '#111', 3.5]].map(([name, color, width]) => (
         { id: `${name}-${source}`, type: 'line', source, filter: ['boolean', false], paint: { 'line-color': color, 'line-width': width } }))),
-      { id: 'road-label', type: 'symbol', source: 'streets', 'source-layer': 'transportation_name', minzoom: 14,
-        layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:he'], ['get', 'name']], 'text-font': ['sans-serif'], 'text-size': 12 },
-        paint: { 'text-color': '#1d1b18', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } },
       { id: 'pct-label', type: 'symbol', source: 'points', minzoom: 12,
         layout: { 'text-field': ['get', 'label'], 'text-font': ['sans-serif'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 12, 15, 18] },
         paint: { 'text-color': '#1d1b18', 'text-halo-color': '#fff', 'text-halo-width': 1.8 } },
-      { id: 'town-pct-label', type: 'symbol', source: 'labels', minzoom: 12, filter: ['!=', ['get', 'pct'], ''],
-        layout: { 'text-field': ['concat', ['get', 'label'], '\n', ['get', 'pct']], 'text-font': ['sans-serif'], 'text-size': 15, 'text-max-width': 100 },
+      { id: 'town-pct-label', type: 'symbol', source: 'labels', minzoom: 12,
+        layout: { 'text-field': ['get', 'label'], 'text-font': ['sans-serif'], 'text-size': 15 },
         paint: { 'text-color': '#1d1b18', 'text-halo-color': '#fff', 'text-halo-width': 1.8 } },
-      { id: 'town-label', type: 'symbol', source: 'labels', maxzoom: 12,
-        filter: ['>=', ['get', 'pop'], ['step', ['zoom'], 30000, 8.5, 10000, 10, 1500, 11, 0]],
-        layout: { 'text-field': ['get', 'label'], 'text-font': ['sans-serif'], 'text-size': ['interpolate', ['linear'], ['get', 'pop'], 0, 12, 200000, 17], 'text-padding': 6, 'text-max-width': 100,
-          'symbol-sort-key': ['-', 0, ['get', 'pop']] },
-        paint: { 'text-color': '#1d1b18', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } },
     ],
   };
 }
